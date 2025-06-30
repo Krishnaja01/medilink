@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MedChain | Crowdfunding</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f0f0f0;
+      padding: 20px;
+    }
+    header {
+      background: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .nav-links a, .nav-links button {
+      color: white;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 0;
+    }
+    .nav-links a:hover, .nav-links button:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    #authNav, #userNav { display: flex; gap: 10px; }
+    #userNav { margin-left: -5px; }
+
+    .section {
+      display: none;
+      max-width: 800px;
+      background: #fff;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .active { display: block; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    textarea { min-height: 100px; }
+    .auth-button {
+      background: #28a745;
+      color: white;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .card {
+  background: white;
+  border: 1px solid #333; /* darker border */
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* deeper shadow */
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3); /* stronger shadow on hover */
+}
+
+    .progress {
+      background: #ddd;
+      border-radius: 8px;
+      height: 16px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .progress > div {
+      background: #28a745;
+      height: 100%;
+      transition: width 0.3s;
+    }
+
+    .error {
+      color: red;
+      margin-top: 10px;
+      display: none;
+    }
+
+    #withdrawMessage {
+      color: #dc3545;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>MedChain</h2>
+    <div class="nav-links">
+      <a href="#" onclick="showSection('campaigns')">Campaigns</a>
+      <a href="#" onclick="showSection('create')" id="createBtn" class="hidden">Create</a>
+      <a href="#" onclick="showSection('myCampaigns')" id="myCampaignsBtn" class="hidden">My Campaigns</a>
+      <div id="authNav">
+        <a href="#" onclick="showSection('login')">Login</a>
+        <a href="#" onclick="showSection('register')">Register</a>
+      </div>
+      <div id="userNav" class="hidden">
+        <button onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sections -->
+  <div id="login" class="section auth-form active">
+    <h3>Login</h3>
+    <input type="email" id="loginEmail" placeholder="Email" />
+    <input type="password" id="loginPassword" placeholder="Password" />
+    <button class="auth-button" onclick="login()">Login</button>
+    <div class="form-toggle">Don't have an account? <a href="#" onclick="showSection('register')">Register</a></div>
+  </div>
+
+  <div id="register" class="section auth-form">
+    <h3>Register</h3>
+    <input type="text" id="regName" placeholder="Full Name" />
+    <input type="email" id="regEmail" placeholder="Email" />
+    <input type="password" id="regPassword" placeholder="Password" />
+    <button class="auth-button" onclick="register()">Register</button>
+    <div class="form-toggle">Already have an account? <a href="#" onclick="showSection('login')">Login</a></div>
+  </div>
+
+  <div id="campaigns" class="section">
+    <h3>Active Campaigns</h3>
+    <div class="grid" id="campaignList"></div>
+  </div>
+
+  <div id="detail" class="section">
+    <h3 id="detailTitle">Campaign Details</h3>
+    <p><strong>Patient:</strong> <span id="detailPatient"></span></p>
+    <p><strong>Condition:</strong> <span id="detailCondition"></span></p>
+    <p><strong>Goal:</strong> ₹<span id="detailGoal">0</span></p>
+    <p><strong>Raised:</strong> ₹<span id="detailRaised">0</span></p>
+    <p><strong>Days Left:</strong> <span id="detailDaysLeft">0</span></p>
+    <div class="progress"><div id="detailProgress" style="width: 0%"></div></div>
+
+    <div class="contribution-form">
+      <input type="number" id="contributionAmount" placeholder="Amount in ₹" />
+      <button class="auth-button" onclick="contribute()">Contribute Now</button>
+    </div>
+
+    <button id="withdrawBtn" class="auth-button" style="display: none;" onclick="withdraw()">Withdraw Funds</button>
+    <div id="withdrawMessage" class="error">Withdrawal not possible: Goal not reached or already withdrawn.</div>
+    <button class="auth-button" onclick="showSection('campaigns')">Back to Campaigns</button>
+  </div>
+
+  <div id="create" class="section">
+    <h3>Create Campaign</h3>
+    <form id="createForm" enctype="multipart/form-data">
+      <input type="text" id="patientName" placeholder="Patient Name" required />
+      <input type="text" id="medicalCondition" placeholder="Medical Condition" required />
+      <textarea id="campaignDesc" placeholder="Detailed description..." required></textarea>
+      <input type="number" id="fundingGoal" placeholder="Goal Amount (₹)" required />
+      <input type="date" id="endDate" required />
+      <input type="file" id="medicalReport" accept=".pdf" required />
+      <button type="submit" class="auth-button">Create Campaign</button>
+    </form>
+  </div>
+
+  <div id="myCampaigns" class="section">
+    <h3>My Campaigns</h3>
+    <div class="grid" id="myCampaignList"></div>
+    <button class="auth-button" onclick="showSection('campaigns')">Back to Campaigns</button>
+  </div>
+
+  <script>
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    let currentCampaignId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadCampaigns();
+    });
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'myCampaigns' && currentUser) loadMyCampaigns();
+    }
+
+    function checkAuth() {
+      if (currentUser) {
+        document.getElementById('authNav').classList.add('hidden');
+        document.getElementById('userNav').classList.remove('hidden');
+        document.getElementById('createBtn').classList.remove('hidden');
+        document.getElementById('myCampaignsBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('authNav').classList.remove('hidden');
+        document.getElementById('userNav').classList.add('hidden');
+        document.getElementById('createBtn').classList.add('hidden');
+        document.getElementById('myCampaignsBtn').classList.add('hidden');
+      }
+    }
+
+    function login() {
+      fetch('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        })
+      }).then(res => res.json()).then(data => {
+        if (data.message === 'Login successful') {
+          currentUser = data.user;
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+          checkAuth(); loadCampaigns(); showSection('campaigns');
+        } else {
+          alert(data.message);
+        }
+      });
+    }
+
+    function register() {
+      fetch('http://localhost:3000/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPassword').value
+        })
+      }).then(res => res.json()).then(data => {
+        if (data.message === 'Registration successful') {
+          currentUser = data.user;
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+          checkAuth(); loadCampaigns(); showSection('campaigns');
+        } else {
+          alert(data.message);
+        }
+      });
+    }
+
+    function logout() {
+  localStorage.removeItem('currentUser');
+  currentUser = null;
+  checkAuth(); // reset nav buttons
+  showSection('login'); // redirect to login section
+}
+
+    function loadCampaigns() {
+      fetch('http://localhost:3000/api/campaigns').then(res => res.json()).then(campaigns => {
+        const list = document.getElementById('campaignList');
+        list.innerHTML = '';
+        campaigns.forEach(c => {
+          const percent = Math.min((c.raisedAmount / c.goalAmount) * 100, 100);
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <strong>${c.title}</strong>
+            <p>${c.description}</p>
+            <p>₹${c.raisedAmount.toLocaleString()} raised / ₹${c.goalAmount.toLocaleString()}</p>
+            <div class="progress"><div style="width: ${percent}%"></div></div>
+            <button class="auth-button" onclick="viewCampaign('${c._id}')">View Details</button>
+          `;
+          list.appendChild(card);
+        });
+      });
+    }
+
+    function viewCampaign(id) {
+      fetch(`http://localhost:3000/api/campaigns/${id}`).then(res => res.json()).then(c => {
+        currentCampaignId = c._id;
+        document.getElementById('detailTitle').textContent = c.title;
+        document.getElementById('detailPatient').textContent = c.title;
+        document.getElementById('detailCondition').textContent = c.description;
+        document.getElementById('detailGoal').textContent = c.goalAmount;
+        document.getElementById('detailRaised').textContent = c.raisedAmount;
+        document.getElementById('detailDaysLeft').textContent = Math.max(Math.ceil((new Date(c.endDate) - new Date()) / (1000 * 60 * 60 * 24)), 0);
+        document.getElementById('detailProgress').style.width = `${(c.raisedAmount / c.goalAmount) * 100}%`;
+
+        if (currentUser && currentUser._id === c.creatorId) {
+          document.querySelector('.contribution-form').style.display = 'none';
+          document.getElementById('withdrawBtn').style.display = 'none';
+          document.getElementById('withdrawMessage').style.display = 'none';
+        } else {
+          document.querySelector('.contribution-form').style.display = 'block';
+          document.getElementById('withdrawBtn').style.display = 'none';
+          document.getElementById('withdrawMessage').style.display = 'none';
+        }
+
+        showSection('detail');
+      });
+    }
+
+    function contribute() {
+  const amt = parseInt(document.getElementById('contributionAmount').value);
+
+  // ❌ If user is not logged in
+  if (!currentUser) {
+    alert("Please login to contribute.");
+    showSection('login');
+    return;
+  }
+
+  // ❌ If amount is invalid
+  if (!amt || isNaN(amt) || amt <= 0) {
+    alert("Please enter a valid amount.");
+    return;
+  }
+
+  // ✅ Proceed with contribution
+  fetch(`http://localhost:3000/api/campaigns/${currentCampaignId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ raisedAmount: amt })
+  })
+    .then(res => res.json())
+    .then(updatedCampaign => {
+      // Store info for thank you page
+      localStorage.setItem('contributionAmount', amt);
+      localStorage.setItem('contributedCampaignName', updatedCampaign.title);
+      localStorage.setItem('contributorName', currentUser?.fullName || 'Supporter');
+
+      // Redirect to thank you page
+      window.location.href = 'thankyou.html';
+    });
+}
+
+    document.getElementById('createForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const form = new FormData();
+      form.append('patientName', document.getElementById('patientName').value);
+      form.append('medicalCondition', document.getElementById('medicalCondition').value);
+      form.append('campaignDesc', document.getElementById('campaignDesc').value);
+      form.append('fundingGoal', document.getElementById('fundingGoal').value);
+      form.append('endDate', document.getElementById('endDate').value);
+      form.append('medicalReport', document.getElementById('medicalReport').files[0]);
+      form.append('creatorId', currentUser._id);
+
+      fetch('http://localhost:3000/api/campaigns', {
+        method: 'POST',
+        body: form
+      }).then(res => res.json()).then(() => {
+        alert("Campaign created!");
+        showSection('campaigns');
+        loadCampaigns();
+      });
+    });
+
+    function loadMyCampaigns() {
+      fetch(`http://localhost:3000/api/users/${currentUser._id}/campaigns`).then(res => res.json()).then(campaigns => {
+        const list = document.getElementById('myCampaignList');
+        list.innerHTML = '';
+        campaigns.forEach(c => {
+          const percent = Math.min((c.raisedAmount / c.goalAmount) * 100, 100);
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <strong>${c.title}</strong>
+            <p>${c.description}</p>
+            <p>₹${c.raisedAmount.toLocaleString()} raised / ₹${c.goalAmount.toLocaleString()}</p>
+            <div class="progress"><div style="width: ${percent}%"></div></div>
+            <button class="auth-button" onclick="withdrawCampaign('${c._id}')" ${c.raisedAmount >= c.goalAmount && !c.withdrawn ? '' : 'disabled'}>Withdraw</button>
+          `;
+          list.appendChild(card);
+        });
+      });
+    }
+
+    function withdrawCampaign(id) {
+      fetch(`http://localhost:3000/api/campaigns/${id}/withdraw`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      }).then(res => res.json()).then(data => {
+        alert(data.message);
+        loadMyCampaigns();
+      });
+    }
+
+    // 🚀 Support redirect from thankyou.html without logout
+    window.addEventListener('load', () => {
+      if (window.location.hash === '#campaigns') {
+        checkAuth();
+        showSection('campaigns');
+      }
+    });
+  </script>
+</body>
+</html>
