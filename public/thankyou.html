@@ -3,102 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Payment Confirmation | MedChain</title>
+  <title>Thank You | MediLink</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --blue-deep: #1a3a5c; --blue-mid: #2563a8; --blue-light: #dbeafe;
+      --blue-accent: #3b82f6; --off-white: #f8faff; --border: #e2e8f0; --text-muted: #64748b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background-color: #f0fdf4;
-      margin: 0;
-      padding: 0;
-      text-align: center;
+      font-family: 'DM Sans', sans-serif; background: var(--off-white);
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; overflow-x: hidden;
     }
+    body::before {
+      content: ''; position: fixed; width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+      top: -200px; right: -200px; pointer-events: none;
+    }
+    nav {
+      width: 100%; max-width: 900px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      position: relative; z-index: 10;
+    }
+    .logo { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--blue-deep); text-decoration: none; }
+    .logo span { color: var(--blue-accent); }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .nav-link {
+      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      text-decoration: none; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .nav-link-ghost { background: none; color: var(--blue-mid); }
+    .nav-link-ghost:hover { background: var(--blue-light); }
+    .nav-link-outline { background: none; color: var(--text-muted); border: 1.5px solid var(--border); }
+    .nav-link-outline:hover { border-color: var(--blue-accent); color: var(--blue-mid); }
 
-    .confirmation-container {
-      max-width: 600px;
-      margin: 100px auto;
-      background-color: #ffffff;
-      padding: 40px 30px;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    .card {
+      background: white; border-radius: 20px; padding: 32px 36px;
+      max-width: 460px; width: 100%;
+      box-shadow: 0 8px 40px rgba(26,58,92,0.1); border: 1px solid var(--border);
+      text-align: center; position: relative;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
-
-    .confirmation-container h1 {
-      color: #16a34a;
-      font-size: 32px;
-      margin-bottom: 20px;
+    .checkmark-wrap {
+      width: 60px; height: 60px; background: var(--blue-light); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px; animation: pulse 2s ease infinite;
     }
-
-    .details {
-      text-align: left;
-      font-size: 18px;
-      margin-top: 20px;
-      line-height: 1.6;
+    .checkmark-wrap svg { width: 30px; height: 30px; color: var(--blue-mid); }
+    h1 { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--blue-deep); margin-bottom: 6px; }
+    .tagline { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+    .receipt { background: var(--off-white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; text-align: left; }
+    .receipt-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-label { color: var(--text-muted); font-weight: 500; }
+    .receipt-value { color: var(--blue-deep); font-weight: 600; }
+    .receipt-amount { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--blue-mid); }
+    .impact { background: var(--blue-light); border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; font-size: 13px; color: var(--blue-deep); line-height: 1.6; text-align: left; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn {
+      flex: 1; padding: 11px 16px; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; border: none; transition: all 0.22s; text-align: center;
     }
-
-    .details p {
-      margin: 8px 0;
-    }
-
-    .thank-you-message {
-      font-size: 20px;
-      font-weight: 500;
-      margin-top: 30px;
-      color: #065f46;
-      line-height: 1.8;
-      padding: 0 10px;
-    }
-
-    .back-button {
-      margin-top: 30px;
-      padding: 12px 25px;
-      font-size: 16px;
-      background-color: #16a34a;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .back-button:hover {
-      background-color: #15803d;
-    }
+    .btn-blue { background: var(--blue-mid); color: white; box-shadow: 0 4px 12px rgba(37,99,168,0.3); }
+    .btn-blue:hover { background: var(--blue-deep); transform: translateY(-1px); }
+    .btn-outline { background: none; color: var(--blue-mid); border: 1.5px solid var(--blue-accent); }
+    .btn-outline:hover { background: var(--blue-light); }
+    .confetti { position: fixed; animation: confettiFall linear both; pointer-events: none; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.9) translateY(16px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.25); } 50% { box-shadow: 0 0 0 8px rgba(59,130,246,0); } }
+    @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+    @media (max-width: 500px) { .card { padding: 24px 16px; } .btn-row { flex-direction: column; } }
   </style>
 </head>
 <body>
 
-  <div class="confirmation-container">
-    <h1>✅ Payment Confirmed</h1>
-
-    <div class="details">
-      <p><strong>Contributor Name:</strong> <span id="contributorName">Loading...</span></p>
-      <p><strong>Patient Name:</strong> <span id="campaignName">Loading...</span></p>
-      <p><strong>Amount Paid:</strong> ₹<span id="amount">0</span></p>
+  <nav>
+    <a href="index.html" class="logo">Medi<span>Link</span></a>
+    <div class="nav-actions">
+      <a href="login.html" class="nav-link nav-link-ghost" onclick="goTo('campaigns')">Campaigns</a>
+      <a href="login.html" class="nav-link nav-link-ghost" id="createLink" onclick="goTo('create')">+ Create</a>
+      <button class="nav-link nav-link-outline" onclick="logout()">Logout</button>
     </div>
+  </nav>
 
-    <div class="thank-you-message">
-      🌟 Thank you for your incredible generosity! <br />
-      Your support is more than just a donation — it’s a lifeline, a message of hope, 
-      and a reminder that kindness still thrives in this world. <br />
-      On behalf of those you're helping, we are deeply grateful for your compassion. ❤️
+  <div class="card">
+    <div class="checkmark-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
     </div>
-
-    <button class="back-button" onclick="window.location.href='login.html#campaigns'">Return to Campaigns</button>
-
+    <h1>Thank you!</h1>
+    <p class="tagline">Your contribution is confirmed.<br>You've just helped change someone's life.</p>
+    <div class="receipt">
+      <div class="receipt-row"><span class="receipt-label">Contributor</span><span class="receipt-value" id="contributorName">—</span></div>
+      <div class="receipt-row"><span class="receipt-label">Patient</span><span class="receipt-value" id="campaignName">—</span></div>
+      <div class="receipt-row"><span class="receipt-label">Amount</span><span class="receipt-amount">₹<span id="amount">0</span></span></div>
+      <div class="receipt-row"><span class="receipt-label">Status</span><span class="receipt-value" style="color:#16a34a;">✓ Confirmed</span></div>
+    </div>
+    <div class="impact">🌟 <strong>Your generosity matters.</strong> Every rupee goes directly toward medical care — you're giving someone a fighting chance.</div>
+    <div class="btn-row">
+      <button class="btn btn-blue" onclick="goTo('campaigns')">Browse Campaigns</button>
+      <button class="btn btn-outline" onclick="goTo('create')">Start a Campaign</button>
+    </div>
   </div>
 
   <script>
-    const name = localStorage.getItem('contributorName') || 'Supporter';
-    const campaign = localStorage.getItem('contributedCampaignName') || 'Unknown';
-    const amount = localStorage.getItem('contributionAmount') || '0';
+    document.getElementById('contributorName').textContent = localStorage.getItem('contributorName') || 'Supporter';
+    document.getElementById('campaignName').textContent = localStorage.getItem('contributedCampaignName') || 'Campaign';
+    document.getElementById('amount').textContent = parseInt(localStorage.getItem('contributionAmount') || 0).toLocaleString();
 
-    document.getElementById('contributorName').textContent = name;
-    document.getElementById('campaignName').textContent = campaign;
-    document.getElementById('amount').textContent = amount;
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (!user) document.getElementById('createLink').style.display = 'none';
 
-    function returnToCampaigns() {
+    function goTo(section) {
+      localStorage.setItem('goToSection', section);
       window.location.href = 'login.html';
     }
-  </script>
 
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    const colors = ['#3b82f6','#93c5fd','#bfdbfe','#2563a8','#1a3a5c','#dbeafe'];
+    for (let i = 0; i < 18; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'confetti';
+      dot.style.cssText = `left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*1.5}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+      document.body.appendChild(dot);
+    }
+  </script>
 </body>
 </html>

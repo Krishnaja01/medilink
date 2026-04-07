@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MediLink | Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue-deep: #1a3a5c; --blue-mid: #2563a8; --blue-light: #dbeafe;
+      --blue-accent: #3b82f6; --off-white: #f8faff; --border: #e2e8f0;
+      --text-dark: #0f172a; --text-muted: #64748b;
+      --success: #16a34a; --danger: #dc2626;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--off-white); color: var(--text-dark); min-height: 100vh; }
+    header {
+      background: var(--blue-deep); padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 16px rgba(26,58,92,0.25);
+    }
+    .logo { font-family: 'DM Serif Display', serif; font-size: 22px; color: white; text-decoration: none; }
+    .logo span { color: #93c5fd; }
+    .admin-badge {
+      background: rgba(255,255,255,0.15); color: white;
+      font-size: 12px; font-weight: 600; padding: 4px 12px;
+      border-radius: 20px; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .btn-logout {
+      background: none; border: 1.5px solid rgba(255,255,255,0.3);
+      color: white; padding: 7px 16px; border-radius: 8px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,0.1); }
+    .container { max-width: 1000px; margin: 0 auto; padding: 36px 24px; }
+    .login-wrap {
+      max-width: 400px; margin: 80px auto;
+      background: white; border-radius: 20px; padding: 40px 36px;
+      box-shadow: 0 8px 40px rgba(26,58,92,0.1); border: 1px solid var(--border);
+      animation: fadeUp 0.4s ease both;
+    }
+    .login-wrap h2 { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--blue-deep); margin-bottom: 6px; }
+    .login-wrap p { color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--blue-deep); margin-bottom: 5px; }
+    input {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+      background: var(--off-white); outline: none; transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--blue-accent); background: white; }
+    .btn { padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-full { width: 100%; margin-top: 6px; }
+    .btn-blue { background: var(--blue-mid); color: white; box-shadow: 0 4px 14px rgba(37,99,168,0.3); }
+    .btn-blue:hover { background: var(--blue-deep); transform: translateY(-1px); }
+    .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; text-align: center; }
+    .dashboard { display: none; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--blue-deep); }
+    .page-header p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: white; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--border); text-align: center; }
+    .stat-card .num { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--blue-deep); }
+    .stat-card .lbl { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .search-bar { position: relative; margin-bottom: 20px; }
+    .search-bar input { padding-left: 40px; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(26,58,92,0.07); border: 1px solid var(--border); }
+    thead { background: var(--blue-deep); color: white; }
+    thead th { padding: 14px 16px; text-align: left; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--off-white); }
+    tbody td { padding: 14px 16px; font-size: 13px; color: var(--text-dark); vertical-align: middle; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+    .badge-verified { background: #dcfce7; color: var(--success); }
+    .badge-unverified { background: #fef9c3; color: #854d0e; }
+    .badge-withdrawn { background: var(--blue-light); color: var(--blue-mid); }
+    .badge-active { background: #f0fdf4; color: var(--success); }
+    .action-btns { display: flex; gap: 8px; }
+    .btn-sm { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-verify { background: #dcfce7; color: var(--success); }
+    .btn-verify:hover { background: #bbf7d0; }
+    .btn-unverify { background: #fef9c3; color: #854d0e; }
+    .btn-unverify:hover { background: #fef08a; }
+    .btn-delete { background: #fef2f2; color: var(--danger); }
+    .btn-delete:hover { background: #fecaca; }
+    .btn-report { background: #eff6ff; color: var(--blue-mid); }
+    .btn-report:hover { background: var(--blue-light); }
+    .progress { background: var(--blue-light); border-radius: 6px; height: 6px; min-width: 80px; overflow: hidden; }
+    .progress-fill { background: linear-gradient(90deg, var(--blue-accent), var(--blue-mid)); height: 100%; border-radius: 6px; }
+    .empty { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .toast {
+      position: fixed; top: 24px; right: 24px; background: white;
+      border-radius: 12px; padding: 14px 20px; font-size: 14px;
+      font-family: 'DM Sans', sans-serif; font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      border-left: 4px solid var(--blue-mid); z-index: 9999;
+      max-width: 320px; transform: translateX(120%);
+      transition: transform 0.3s ease; color: var(--text-dark);
+    }
+    .toast.show { transform: translateX(0); }
+    .toast.error { border-left-color: #dc2626; }
+    .toast.success { border-left-color: #16a34a; }
+
+    /* CONFIRM DIALOG */
+    .confirm-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      z-index: 9998; display: flex; align-items: center; justify-content: center;
+    }
+    .confirm-box {
+      background: white; border-radius: 16px; padding: 28px 32px;
+      max-width: 360px; width: 90%; box-shadow: 0 16px 40px rgba(0,0,0,0.15);
+      animation: fadeUp 0.2s ease both;
+    }
+    .confirm-box h3 { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--blue-deep); margin-bottom: 10px; }
+    .confirm-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+    .confirm-btns { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-cancel { background: var(--off-white); color: var(--text-muted); border: 1.5px solid var(--border); padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+    .btn-confirm-delete { background: #dc2626; color: white; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; }
+
+    @media (max-width: 700px) {
+      header { padding: 0 16px; }
+      .container { padding: 20px 12px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      table { font-size: 12px; }
+      thead th, tbody td { padding: 10px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Medi<span>Link</span></a>
+    <div class="header-right">
+      <span class="admin-badge">Admin Panel</span>
+      <button class="btn-logout" id="logoutBtn" style="display:none;" onclick="adminLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="login-wrap" id="loginBox">
+      <h2>Admin Login</h2>
+      <p>Restricted access — MediLink administrators only.</p>
+      <div class="form-group"><label>Email</label><input type="email" id="adminEmail" placeholder="admin@medilink.com" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="adminPassword" placeholder="Password" /></div>
+      <button class="btn btn-blue btn-full" onclick="adminLogin()">Login as Admin</button>
+      <div class="error-msg" id="loginError">Invalid credentials. Try again.</div>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+      <div class="page-header">
+        <h2>Campaign Management</h2>
+        <p>Review, verify, or remove campaigns from the platform.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="num" id="statTotal">0</div><div class="lbl">Total Campaigns</div></div>
+        <div class="stat-card"><div class="num" id="statVerified">0</div><div class="lbl">Verified</div></div>
+        <div class="stat-card"><div class="num" id="statActive">0</div><div class="lbl">Pending Approval</div></div>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="adminSearch" placeholder="Search campaigns..." oninput="filterTable()" />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Patient / Title</th>
+            <th>Progress</th>
+            <th>Days Left</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="campaignTable">
+          <tr><td colspan="5" class="empty">Loading campaigns...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allCampaigns = [];
+    const isAdminLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+    if (isAdminLoggedIn) showDashboard();
+
+    function showToast(message, type = 'info') {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function showConfirm(message, onConfirm) {
+      const overlay = document.createElement('div');
+      overlay.className = 'confirm-overlay';
+      overlay.innerHTML = `
+        <div class="confirm-box">
+          <h3>Are you sure?</h3>
+          <p>${message}</p>
+          <div class="confirm-btns">
+            <button class="btn-cancel" id="cancelBtn">Cancel</button>
+            <button class="btn-confirm-delete" id="confirmBtn">Delete</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      document.getElementById('cancelBtn').onclick = () => overlay.remove();
+      document.getElementById('confirmBtn').onclick = () => { overlay.remove(); onConfirm(); };
+    }
+
+    function adminLogin() {
+      const email = document.getElementById('adminEmail').value;
+      const password = document.getElementById('adminPassword').value;
+      fetch('http://localhost:3000/api/admin/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      }).then(r => r.json()).then(data => {
+        if (data.message === 'Admin login successful') {
+          localStorage.setItem('adminLoggedIn', 'true');
+          showDashboard();
+        } else {
+          document.getElementById('loginError').style.display = 'block';
+        }
+      });
+    }
+
+    function showDashboard() {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'block';
+      loadCampaigns();
+    }
+
+    function adminLogout() {
+      localStorage.removeItem('adminLoggedIn');
+      document.getElementById('loginBox').style.display = 'block';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'none';
+    }
+
+    function loadCampaigns() {
+      fetch('http://localhost:3000/api/admin/campaigns')
+        .then(r => r.json()).then(campaigns => {
+          allCampaigns = campaigns;
+          updateStats(campaigns);
+          renderTable(campaigns);
+        });
+    }
+
+    function updateStats(campaigns) {
+      document.getElementById('statTotal').textContent = campaigns.length;
+      document.getElementById('statVerified').textContent = campaigns.filter(c => c.verified).length;
+      document.getElementById('statActive').textContent = campaigns.filter(c => !c.verified && !c.withdrawn).length;
+    }
+
+    function renderTable(campaigns) {
+      const tbody = document.getElementById('campaignTable');
+      if (!campaigns.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">No campaigns found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      campaigns.forEach(c => {
+        const percent = Math.min((c.raisedAmount / c.goalAmount) * 100, 100).toFixed(0);
+        const daysLeft = Math.max(Math.ceil((new Date(c.endDate) - new Date()) / 86400000), 0);
+        const statusBadge = c.withdrawn
+          ? '<span class="badge badge-withdrawn">Withdrawn</span>'
+          : '<span class="badge badge-active">Active</span>';
+        const verifyBadge = c.verified
+          ? '<span class="badge badge-verified">✓ Verified</span>'
+          : '<span class="badge badge-unverified">Unverified</span>';
+        const verifyBtnLabel = c.verified ? 'Unverify' : 'Verify';
+        const verifyBtnClass = c.verified ? 'btn-unverify' : 'btn-verify';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:600; color:var(--blue-deep);">${c.title}</div>
+            <div style="color:var(--text-muted); font-size:12px; margin-top:2px;">₹${c.raisedAmount.toLocaleString()} / ₹${c.goalAmount.toLocaleString()}</div>
+          </td>
+          <td>
+            <div class="progress"><div class="progress-fill" style="width:${percent}%"></div></div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">${percent}%</div>
+          </td>
+          <td>${daysLeft}d</td>
+          <td>${statusBadge} ${verifyBadge}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-sm btn-report" onclick="viewReport(this)" data-report="${c.medicalReport}">📄 Report</button>
+              <button class="btn-sm ${verifyBtnClass}" onclick="toggleVerify('${c._id}')">${verifyBtnLabel}</button>
+              <button class="btn-sm btn-delete" onclick="deleteCampaign('${c._id}')">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterTable() {
+      const q = document.getElementById('adminSearch').value.toLowerCase();
+      const filtered = allCampaigns.filter(c =>
+        c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    function toggleVerify(id) {
+      fetch(`http://localhost:3000/api/campaigns/${id}/verify`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }
+      }).then(r => r.json()).then(data => {
+        showToast(data.message.includes('verified') ? 'Campaign verified successfully!' : 'Campaign unverified.', 'success');
+        loadCampaigns();
+      });
+    }
+
+    function deleteCampaign(id) {
+      showConfirm('This campaign will be permanently deleted and cannot be undone.', () => {
+        fetch(`http://localhost:3000/api/campaigns/${id}`, { method: 'DELETE' })
+          .then(r => r.json()).then(() => {
+            showToast('Campaign deleted successfully.', 'success');
+            loadCampaigns();
+          });
+      });
+    }
+
+    function viewReport(btn) {
+      const filename = btn.getAttribute('data-report');
+      if (!filename) { showToast('No medical report uploaded for this campaign.', 'error'); return; }
+      window.open(`http://localhost:3000/uploads/${filename}`, '_blank');
+    }
+  </script>
+</body>
+</html>

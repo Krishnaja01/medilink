@@ -3,355 +3,435 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MedChain | Crowdfunding</title>
+  <title>MediLink | App</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background: #f0f0f0;
-      padding: 20px;
+    :root {
+      --blue-deep: #1a3a5c; --blue-mid: #2563a8; --blue-light: #dbeafe;
+      --blue-accent: #3b82f6; --white: #ffffff; --off-white: #f8faff;
+      --text-dark: #0f172a; --text-muted: #64748b; --border: #e2e8f0;
+      --success: #16a34a; --danger: #dc2626;
     }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--off-white); color: var(--text-dark); min-height: 100vh; }
     header {
-      background: #28a745;
-      color: white;
-      padding: 10px 20px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
+      background: var(--blue-deep); padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 16px rgba(26,58,92,0.25);
     }
-    .nav-links {
-      display: flex;
-      gap: 15px;
-      align-items: center;
-    }
+    .logo { font-family: 'DM Serif Display', serif; font-size: 22px; color: white; text-decoration: none; }
+    .logo span { color: #93c5fd; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
     .nav-links a, .nav-links button {
-      color: white;
-      text-decoration: none;
-      padding: 8px 12px;
-      border-radius: 4px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 14px;
-      margin: 0;
+      color: rgba(255,255,255,0.75); text-decoration: none; padding: 8px 14px;
+      border-radius: 8px; background: none; border: none; cursor: pointer;
+      font-size: 14px; font-family: 'DM Sans', sans-serif; font-weight: 500;
+      transition: color 0.2s, background 0.2s;
     }
-    .nav-links a:hover, .nav-links button:hover {
-      background: rgba(255,255,255,0.2);
+    .nav-links a:hover, .nav-links button:hover { color: white; background: rgba(255,255,255,0.12); }
+    .nav-btn-primary { background: var(--blue-accent) !important; color: white !important; padding: 8px 18px !important; border-radius: 20px !important; }
+    .nav-btn-primary:hover { background: #2563eb !important; }
+    .hidden { display: none !important; }
+    .app-container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .auth-card {
+      max-width: 420px; margin: 0 auto; background: white; border-radius: 20px;
+      padding: 40px 36px; box-shadow: 0 8px 40px rgba(26,58,92,0.1);
+      border: 1px solid var(--border); animation: fadeUp 0.4s ease both;
     }
-    #authNav, #userNav { display: flex; gap: 10px; }
-    #userNav { margin-left: -5px; }
-
-    .section {
-      display: none;
-      max-width: 800px;
-      background: #fff;
-      margin: 30px auto;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    }
-    .active { display: block; }
-
+    .auth-card h2 { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--blue-deep); margin-bottom: 6px; }
+    .auth-card .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--blue-deep); margin-bottom: 6px; }
     input, textarea, select {
-      width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border-radius: 5px;
-      border: 1px solid #ccc;
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text-dark);
+      background: var(--off-white); transition: border-color 0.2s, box-shadow 0.2s; outline: none;
     }
-    textarea { min-height: 100px; }
-    .auth-button {
-      background: #28a745;
-      color: white;
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      margin-top: 8px;
+    input:focus, textarea:focus { border-color: var(--blue-accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); background: white; }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn { display: inline-block; padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-full { width: 100%; }
+    .btn-blue { background: var(--blue-mid); color: white; box-shadow: 0 4px 14px rgba(37,99,168,0.3); }
+    .btn-blue:hover { background: var(--blue-deep); transform: translateY(-1px); }
+    .btn-outline-blue { background: transparent; color: var(--blue-mid); border: 1.5px solid var(--blue-accent); }
+    .btn-outline-blue:hover { background: var(--blue-light); }
+    .form-toggle { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
+    .form-toggle a { color: var(--blue-accent); text-decoration: none; font-weight: 600; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--blue-deep); }
+    .page-header p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+    .search-bar { position: relative; margin-bottom: 28px; }
+    .search-bar input { padding-left: 42px; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 16px; pointer-events: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 22px; transition: transform 0.22s, box-shadow 0.22s; animation: fadeUp 0.35s ease both; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(26,58,92,0.12); }
+    .card-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 12px; }
+    .card h3 { font-size: 16px; font-weight: 600; color: var(--blue-deep); margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-amounts { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+    .card-amounts strong { color: var(--blue-deep); font-weight: 600; }
+    .progress { background: var(--blue-light); border-radius: 8px; height: 8px; margin-bottom: 16px; overflow: hidden; }
+    .progress > div { background: linear-gradient(90deg, var(--blue-accent), var(--blue-mid)); height: 100%; border-radius: 8px; transition: width 0.5s ease; }
+    .detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; }
+    .detail-main { background: white; border-radius: 16px; padding: 32px; border: 1px solid var(--border); }
+    .detail-main h2 { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--blue-deep); margin-bottom: 20px; }
+    .detail-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .detail-row:last-of-type { border-bottom: none; }
+    .detail-label { font-size: 13px; font-weight: 600; color: var(--text-muted); min-width: 100px; }
+    .detail-value { font-size: 14px; color: var(--text-dark); }
+    .detail-sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-card { background: white; border-radius: 16px; padding: 24px; border: 1px solid var(--border); }
+    .sidebar-card h3 { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--blue-deep); margin-bottom: 16px; }
+    .create-card { max-width: 620px; margin: 0 auto; background: white; border-radius: 20px; padding: 36px; border: 1px solid var(--border); box-shadow: 0 4px 24px rgba(26,58,92,0.08); animation: fadeUp 0.4s ease both; }
+    .create-card h2 { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--blue-deep); margin-bottom: 4px; }
+    .create-card .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    .alert { padding: 12px 16px; border-radius: 10px; font-size: 14px; margin-top: 12px; display: none; }
+    .alert-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .alert-success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+    .hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .toast {
+      position: fixed; top: 24px; right: 24px; background: white;
+      border-radius: 12px; padding: 14px 20px; font-size: 14px;
+      font-family: 'DM Sans', sans-serif; font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      border-left: 4px solid var(--blue-mid); z-index: 9999;
+      max-width: 320px; transform: translateX(120%);
+      transition: transform 0.3s ease; color: var(--text-dark);
     }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 15px;
-      margin-top: 20px;
-    }
-
-    .card {
-  background: white;
-  border: 1px solid #333; /* darker border */
-  border-radius: 10px;
-  padding: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* deeper shadow */
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3); /* stronger shadow on hover */
-}
-
-    .progress {
-      background: #ddd;
-      border-radius: 8px;
-      height: 16px;
-      margin: 10px 0;
-      overflow: hidden;
-    }
-    .progress > div {
-      background: #28a745;
-      height: 100%;
-      transition: width 0.3s;
-    }
-
-    .error {
-      color: red;
-      margin-top: 10px;
-      display: none;
-    }
-
-    #withdrawMessage {
-      color: #dc3545;
-      margin-top: 10px;
-      display: none;
+    .toast.show { transform: translateX(0); }
+    .toast.error { border-left-color: #dc2626; }
+    .toast.success { border-left-color: #16a34a; }
+    @media (max-width: 700px) {
+      header { padding: 0 16px; }
+      .app-container { padding: 24px 16px; }
+      .auth-card { padding: 28px 20px; }
+      .detail-layout { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-
   <header>
-    <h2>MedChain</h2>
+    <a href="index.html" class="logo">Medi<span>Link</span></a>
     <div class="nav-links">
       <a href="#" onclick="showSection('campaigns')">Campaigns</a>
-      <a href="#" onclick="showSection('create')" id="createBtn" class="hidden">Create</a>
+      <a href="#" onclick="showSection('create')" id="createBtn" class="hidden">+ Create</a>
       <a href="#" onclick="showSection('myCampaigns')" id="myCampaignsBtn" class="hidden">My Campaigns</a>
-      <div id="authNav">
+      <div id="authNav" style="display:flex; gap:4px;">
         <a href="#" onclick="showSection('login')">Login</a>
-        <a href="#" onclick="showSection('register')">Register</a>
+        <a href="#" onclick="showSection('register')" class="nav-btn-primary">Register</a>
       </div>
-      <div id="userNav" class="hidden">
+      <div id="userNav" class="hidden" style="display:flex; gap:4px;">
         <button onclick="logout()">Logout</button>
       </div>
     </div>
   </header>
 
-  <!-- Sections -->
-  <div id="login" class="section auth-form active">
-    <h3>Login</h3>
-    <input type="email" id="loginEmail" placeholder="Email" />
-    <input type="password" id="loginPassword" placeholder="Password" />
-    <button class="auth-button" onclick="login()">Login</button>
-    <div class="form-toggle">Don't have an account? <a href="#" onclick="showSection('register')">Register</a></div>
-  </div>
+  <div class="app-container">
 
-  <div id="register" class="section auth-form">
-    <h3>Register</h3>
-    <input type="text" id="regName" placeholder="Full Name" />
-    <input type="email" id="regEmail" placeholder="Email" />
-    <input type="password" id="regPassword" placeholder="Password" />
-    <button class="auth-button" onclick="register()">Register</button>
-    <div class="form-toggle">Already have an account? <a href="#" onclick="showSection('login')">Login</a></div>
-  </div>
-
-  <div id="campaigns" class="section">
-    <h3>Active Campaigns</h3>
-    <div class="grid" id="campaignList"></div>
-  </div>
-
-  <div id="detail" class="section">
-    <h3 id="detailTitle">Campaign Details</h3>
-    <p><strong>Patient:</strong> <span id="detailPatient"></span></p>
-    <p><strong>Condition:</strong> <span id="detailCondition"></span></p>
-    <p><strong>Goal:</strong> ₹<span id="detailGoal">0</span></p>
-    <p><strong>Raised:</strong> ₹<span id="detailRaised">0</span></p>
-    <p><strong>Days Left:</strong> <span id="detailDaysLeft">0</span></p>
-    <div class="progress"><div id="detailProgress" style="width: 0%"></div></div>
-
-    <div class="contribution-form">
-      <input type="number" id="contributionAmount" placeholder="Amount in ₹" />
-      <button class="auth-button" onclick="contribute()">Contribute Now</button>
+    <!-- LOGIN -->
+    <div id="login" class="section active">
+      <div class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Log in to your MediLink account</p>
+        <div class="form-group"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@example.com" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Your password" /></div>
+        <button class="btn btn-blue btn-full" onclick="login()" style="margin-top:8px;">Log In</button>
+        <div class="form-toggle">Don't have an account? <a href="#" onclick="showSection('register')">Register</a></div>
+      </div>
     </div>
 
-    <button id="withdrawBtn" class="auth-button" style="display: none;" onclick="withdraw()">Withdraw Funds</button>
-    <div id="withdrawMessage" class="error">Withdrawal not possible: Goal not reached or already withdrawn.</div>
-    <button class="auth-button" onclick="showSection('campaigns')">Back to Campaigns</button>
-  </div>
+    <!-- REGISTER -->
+    <div id="register" class="section">
+      <div class="auth-card">
+        <h2>Create account</h2>
+        <p class="subtitle">Join MediLink and start making a difference</p>
+        <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Your full name" /></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="you@example.com" /></div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min 6 chars, 1 uppercase, 1 number" />
+          <div class="hint">Must contain at least 6 characters, one uppercase letter, and one number.</div>
+        </div>
+        <button class="btn btn-blue btn-full" onclick="register()" style="margin-top:8px;">Create Account</button>
+        <div class="form-toggle">Already have an account? <a href="#" onclick="showSection('login')">Login</a></div>
+      </div>
+    </div>
 
-  <div id="create" class="section">
-    <h3>Create Campaign</h3>
-    <form id="createForm" enctype="multipart/form-data">
-      <input type="text" id="patientName" placeholder="Patient Name" required />
-      <input type="text" id="medicalCondition" placeholder="Medical Condition" required />
-      <textarea id="campaignDesc" placeholder="Detailed description..." required></textarea>
-      <input type="number" id="fundingGoal" placeholder="Goal Amount (₹)" required />
-      <input type="date" id="endDate" required />
-      <input type="file" id="medicalReport" accept=".pdf" required />
-      <button type="submit" class="auth-button">Create Campaign</button>
-    </form>
-  </div>
+    <!-- CAMPAIGNS -->
+    <div id="campaigns" class="section">
+      <div class="page-header">
+        <h2>Active Campaigns</h2>
+        <p>Every contribution moves someone closer to recovery.</p>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by patient name or condition..." oninput="filterCampaigns()" />
+      </div>
+      <div class="grid" id="campaignList">
+        <div class="empty-state"><div class="icon">🏥</div><p>Loading campaigns...</p></div>
+      </div>
+    </div>
 
-  <div id="myCampaigns" class="section">
-    <h3>My Campaigns</h3>
-    <div class="grid" id="myCampaignList"></div>
-    <button class="auth-button" onclick="showSection('campaigns')">Back to Campaigns</button>
+    <!-- DETAIL -->
+    <div id="detail" class="section">
+      <div style="margin-bottom:20px;">
+        <button class="btn btn-outline-blue" onclick="showSection('campaigns')">← Back to Campaigns</button>
+      </div>
+      <div class="detail-layout">
+        <div class="detail-main">
+          <h2 id="detailTitle">Campaign Details</h2>
+          <div class="detail-row"><span class="detail-label">Patient</span><span class="detail-value" id="detailPatient"></span></div>
+          <div class="detail-row"><span class="detail-label">Condition</span><span class="detail-value" id="detailCondition"></span></div>
+          <div class="detail-row"><span class="detail-label">Goal</span><span class="detail-value">₹<span id="detailGoal">0</span></span></div>
+          <div class="detail-row"><span class="detail-label">Raised</span><span class="detail-value">₹<span id="detailRaised">0</span></span></div>
+          <div class="detail-row"><span class="detail-label">Days Left</span><span class="detail-value"><span id="detailDaysLeft">0</span> days</span></div>
+          <div class="progress" style="margin-top:20px;"><div id="detailProgress" style="width:0%"></div></div>
+        </div>
+        <div class="detail-sidebar">
+          <div class="sidebar-card" id="contributeBox">
+            <h3>Contribute</h3>
+            <div class="form-group"><label>Amount (₹)</label><input type="number" id="contributionAmount" placeholder="Enter amount" /></div>
+            <button class="btn btn-blue btn-full" onclick="contribute()">Donate Now ❤️</button>
+          </div>
+          <div class="sidebar-card" id="withdrawBox" style="display:none;">
+            <h3>Withdraw Funds</h3>
+            <p style="font-size:14px; color:var(--text-muted); margin-bottom:16px;">You can withdraw once the goal is reached. A 5% platform fee applies.</p>
+            <button class="btn btn-blue btn-full" onclick="withdraw()">Withdraw</button>
+            <div class="alert alert-danger" id="withdrawMessage"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE -->
+    <div id="create" class="section">
+      <div class="create-card">
+        <h2>Create a Campaign</h2>
+        <p class="subtitle">Share the story and start receiving support.</p>
+        <form id="createForm" enctype="multipart/form-data">
+          <div class="form-group"><label>Patient Name</label><input type="text" id="patientName" placeholder="Full name of the patient" required /></div>
+          <div class="form-group"><label>Medical Condition</label><input type="text" id="medicalCondition" placeholder="e.g. Kidney Failure, Cardiac Surgery" required /></div>
+          <div class="form-group"><label>Campaign Description</label><textarea id="campaignDesc" placeholder="Share the patient's story..." required></textarea></div>
+          <div class="form-group"><label>Funding Goal (₹)</label><input type="number" id="fundingGoal" placeholder="e.g. 100000" required /></div>
+          <div class="form-group"><label>End Date</label><input type="date" id="endDate" required /></div>
+          <div class="form-group"><label>Medical Report (PDF)</label><input type="file" id="medicalReport" accept=".pdf" required /></div>
+          <button type="submit" class="btn btn-blue btn-full" style="margin-top:8px;">Submit for Review</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MY CAMPAIGNS -->
+    <div id="myCampaigns" class="section">
+      <div class="page-header">
+        <h2>My Campaigns</h2>
+        <p>Track and manage campaigns you've created.</p>
+      </div>
+      <div class="grid" id="myCampaignList"></div>
+    </div>
+
   </div>
 
   <script>
+    function showToast(message, type = 'info') {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
     let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
     let currentCampaignId = null;
+    let allCampaigns = [];
 
     document.addEventListener('DOMContentLoaded', () => {
       checkAuth();
       loadCampaigns();
+      const goTo = localStorage.getItem('goToSection');
+      if (goTo) { localStorage.removeItem('goToSection'); showSection(goTo); }
+      else if (window.location.hash === '#campaigns') { showSection('campaigns'); }
     });
 
     function showSection(id) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       if (id === 'myCampaigns' && currentUser) loadMyCampaigns();
+      if (id === 'campaigns') loadCampaigns();
     }
 
     function checkAuth() {
+      const authNav = document.getElementById('authNav');
+      const userNav = document.getElementById('userNav');
+      const createBtn = document.getElementById('createBtn');
+      const myCampaignsBtn = document.getElementById('myCampaignsBtn');
       if (currentUser) {
-        document.getElementById('authNav').classList.add('hidden');
-        document.getElementById('userNav').classList.remove('hidden');
-        document.getElementById('createBtn').classList.remove('hidden');
-        document.getElementById('myCampaignsBtn').classList.remove('hidden');
+        authNav.classList.add('hidden');
+        userNav.classList.remove('hidden'); userNav.style.display = 'flex';
+        createBtn.classList.remove('hidden');
+        myCampaignsBtn.classList.remove('hidden');
       } else {
-        document.getElementById('authNav').classList.remove('hidden');
-        document.getElementById('userNav').classList.add('hidden');
-        document.getElementById('createBtn').classList.add('hidden');
-        document.getElementById('myCampaignsBtn').classList.add('hidden');
+        authNav.classList.remove('hidden'); authNav.style.display = 'flex';
+        userNav.classList.add('hidden');
+        createBtn.classList.add('hidden');
+        myCampaignsBtn.classList.add('hidden');
       }
     }
 
     function login() {
       fetch('http://localhost:3000/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: document.getElementById('loginEmail').value,
           password: document.getElementById('loginPassword').value
         })
-      }).then(res => res.json()).then(data => {
+      }).then(r => r.json()).then(data => {
         if (data.message === 'Login successful') {
           currentUser = data.user;
           localStorage.setItem('currentUser', JSON.stringify(currentUser));
-          checkAuth(); loadCampaigns(); showSection('campaigns');
-        } else {
-          alert(data.message);
-        }
+          checkAuth(); showSection('campaigns');
+        } else { showToast(data.message, 'error'); }
       });
     }
 
     function register() {
+      const fullName = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (!fullName) { showToast('Please enter your full name.', 'error'); return; }
+
+      const allowedDomains = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com'];
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) { showToast('Please enter a valid email address.', 'error'); return; }
+      const domain = email.split('@')[1].toLowerCase();
+      if (!allowedDomains.includes(domain)) { showToast('Please use a valid email provider (Gmail, Outlook, Hotmail, Yahoo, or iCloud).', 'error'); return; }
+      if (password.length < 6) { showToast('Password must be at least 6 characters long.', 'error'); return; }
+      if (!/[A-Z]/.test(password)) { showToast('Password must contain at least one uppercase letter.', 'error'); return; }
+      if (!/[0-9]/.test(password)) { showToast('Password must contain at least one number.', 'error'); return; }
+      if (!/[a-z]/.test(password)) { showToast('Password must contain at least one lowercase letter.', 'error'); return; }
+
       fetch('http://localhost:3000/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: document.getElementById('regName').value,
-          email: document.getElementById('regEmail').value,
-          password: document.getElementById('regPassword').value
-        })
-      }).then(res => res.json()).then(data => {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, email, password })
+      }).then(r => r.json()).then(data => {
         if (data.message === 'Registration successful') {
           currentUser = data.user;
           localStorage.setItem('currentUser', JSON.stringify(currentUser));
-          checkAuth(); loadCampaigns(); showSection('campaigns');
-        } else {
-          alert(data.message);
-        }
+          checkAuth(); showSection('campaigns');
+        } else { showToast(data.message, 'error'); }
       });
     }
 
     function logout() {
-  localStorage.removeItem('currentUser');
-  currentUser = null;
-  checkAuth(); // reset nav buttons
-  showSection('login'); // redirect to login section
-}
+      localStorage.removeItem('currentUser');
+      currentUser = null;
+      checkAuth();
+      showSection('login');
+    }
 
     function loadCampaigns() {
-      fetch('http://localhost:3000/api/campaigns').then(res => res.json()).then(campaigns => {
-        const list = document.getElementById('campaignList');
-        list.innerHTML = '';
-        campaigns.forEach(c => {
-          const percent = Math.min((c.raisedAmount / c.goalAmount) * 100, 100);
-          const card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML = `
-            <strong>${c.title}</strong>
-            <p>${c.description}</p>
-            <p>₹${c.raisedAmount.toLocaleString()} raised / ₹${c.goalAmount.toLocaleString()}</p>
-            <div class="progress"><div style="width: ${percent}%"></div></div>
-            <button class="auth-button" onclick="viewCampaign('${c._id}')">View Details</button>
-          `;
-          list.appendChild(card);
+      fetch('http://localhost:3000/api/campaigns')
+        .then(r => r.json()).then(campaigns => {
+          allCampaigns = campaigns;
+          renderCampaigns(campaigns);
+        }).catch(() => {
+          document.getElementById('campaignList').innerHTML =
+            '<div class="empty-state"><div class="icon">⚠️</div><p>Could not load campaigns. Make sure the server is running.</p></div>';
         });
+    }
+
+    function renderCampaigns(campaigns) {
+      const list = document.getElementById('campaignList');
+      list.innerHTML = '';
+      if (!campaigns.length) {
+        list.innerHTML = '<div class="empty-state"><div class="icon">🏥</div><p>No verified campaigns yet. Check back soon!</p></div>';
+        return;
+      }
+      campaigns.forEach((c, i) => {
+        const percent = Math.min((c.raisedAmount / c.goalAmount) * 100, 100).toFixed(0);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.animationDelay = `${i * 0.06}s`;
+        card.innerHTML = `
+          <div class="card-badge" style="background:#dcfce7; color:#16a34a;">✓ Verified</div>
+          <h3>${c.title}</h3>
+          <p>${c.description}</p>
+          <div class="card-amounts">
+            <span>₹${c.raisedAmount.toLocaleString()} raised</span>
+            <span><strong>${percent}%</strong></span>
+          </div>
+          <div class="progress"><div style="width:${percent}%"></div></div>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Goal: ₹${c.goalAmount.toLocaleString()}</div>
+          <button class="btn btn-blue btn-full" onclick="viewCampaign('${c._id}')">View Campaign →</button>
+        `;
+        list.appendChild(card);
       });
+    }
+
+    function filterCampaigns() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allCampaigns.filter(c =>
+        c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)
+      );
+      renderCampaigns(filtered);
     }
 
     function viewCampaign(id) {
-      fetch(`http://localhost:3000/api/campaigns/${id}`).then(res => res.json()).then(c => {
-        currentCampaignId = c._id;
-        document.getElementById('detailTitle').textContent = c.title;
-        document.getElementById('detailPatient').textContent = c.title;
-        document.getElementById('detailCondition').textContent = c.description;
-        document.getElementById('detailGoal').textContent = c.goalAmount;
-        document.getElementById('detailRaised').textContent = c.raisedAmount;
-        document.getElementById('detailDaysLeft').textContent = Math.max(Math.ceil((new Date(c.endDate) - new Date()) / (1000 * 60 * 60 * 24)), 0);
-        document.getElementById('detailProgress').style.width = `${(c.raisedAmount / c.goalAmount) * 100}%`;
-
-        if (currentUser && currentUser._id === c.creatorId) {
-          document.querySelector('.contribution-form').style.display = 'none';
-          document.getElementById('withdrawBtn').style.display = 'none';
+      fetch(`http://localhost:3000/api/campaigns/${id}`)
+        .then(r => r.json()).then(c => {
+          currentCampaignId = c._id;
+          document.getElementById('detailTitle').textContent = c.title;
+          document.getElementById('detailPatient').textContent = c.title;
+          document.getElementById('detailCondition').textContent = c.description;
+          document.getElementById('detailGoal').textContent = c.goalAmount.toLocaleString();
+          document.getElementById('detailRaised').textContent = c.raisedAmount.toLocaleString();
+          document.getElementById('detailDaysLeft').textContent = Math.max(Math.ceil((new Date(c.endDate) - new Date()) / 86400000), 0);
+          document.getElementById('detailProgress').style.width = `${Math.min((c.raisedAmount / c.goalAmount) * 100, 100)}%`;
+          const isOwner = currentUser && currentUser._id === c.creatorId;
+          document.getElementById('contributeBox').style.display = isOwner ? 'none' : 'block';
+          document.getElementById('withdrawBox').style.display = isOwner ? 'block' : 'none';
           document.getElementById('withdrawMessage').style.display = 'none';
-        } else {
-          document.querySelector('.contribution-form').style.display = 'block';
-          document.getElementById('withdrawBtn').style.display = 'none';
-          document.getElementById('withdrawMessage').style.display = 'none';
-        }
-
-        showSection('detail');
-      });
+          showSection('detail');
+        });
     }
 
     function contribute() {
-  const amt = parseInt(document.getElementById('contributionAmount').value);
+      const amt = parseInt(document.getElementById('contributionAmount').value);
+      if (!currentUser) { showToast('Please login to contribute.', 'error'); showSection('login'); return; }
+      if (!amt || isNaN(amt) || amt <= 0) { showToast('Please enter a valid amount.', 'error'); return; }
+      const daysLeft = parseInt(document.getElementById('detailDaysLeft').textContent);
+      if (daysLeft <= 0) { showToast('This campaign has ended. Contributions are no longer accepted.', 'error'); return; }
+      fetch(`http://localhost:3000/api/campaigns/${currentCampaignId}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raisedAmount: amt })
+      }).then(r => r.json()).then(updated => {
+        localStorage.setItem('contributionAmount', amt);
+        localStorage.setItem('contributedCampaignName', updated.title);
+        localStorage.setItem('contributorName', currentUser?.fullName || 'Supporter');
+        window.location.href = 'thankyou.html';
+      });
+    }
 
-  // ❌ If user is not logged in
-  if (!currentUser) {
-    alert("Please login to contribute.");
-    showSection('login');
-    return;
-  }
-
-  // ❌ If amount is invalid
-  if (!amt || isNaN(amt) || amt <= 0) {
-    alert("Please enter a valid amount.");
-    return;
-  }
-
-  // ✅ Proceed with contribution
-  fetch(`http://localhost:3000/api/campaigns/${currentCampaignId}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ raisedAmount: amt })
-  })
-    .then(res => res.json())
-    .then(updatedCampaign => {
-      // Store info for thank you page
-      localStorage.setItem('contributionAmount', amt);
-      localStorage.setItem('contributedCampaignName', updatedCampaign.title);
-      localStorage.setItem('contributorName', currentUser?.fullName || 'Supporter');
-
-      // Redirect to thank you page
-      window.location.href = 'thankyou.html';
-    });
-}
+    function withdraw() {
+      fetch(`http://localhost:3000/api/campaigns/${currentCampaignId}/withdraw`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }
+      }).then(r => r.json()).then(data => {
+        const msg = document.getElementById('withdrawMessage');
+        msg.style.display = 'block';
+        msg.className = data.message.includes('withdrawn successfully') ? 'alert alert-success' : 'alert alert-danger';
+        msg.textContent = data.message;
+      });
+    }
 
     document.getElementById('createForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -363,53 +443,59 @@
       form.append('endDate', document.getElementById('endDate').value);
       form.append('medicalReport', document.getElementById('medicalReport').files[0]);
       form.append('creatorId', currentUser._id);
-
-      fetch('http://localhost:3000/api/campaigns', {
-        method: 'POST',
-        body: form
-      }).then(res => res.json()).then(() => {
-        alert("Campaign created!");
-        showSection('campaigns');
-        loadCampaigns();
-      });
+      fetch('http://localhost:3000/api/campaigns', { method: 'POST', body: form })
+        .then(r => r.json()).then(() => {
+          showToast('Campaign submitted! It will appear publicly once verified by our admin team.', 'success');
+          showSection('myCampaigns');
+          loadMyCampaigns();
+        });
     });
 
     function loadMyCampaigns() {
-      fetch(`http://localhost:3000/api/users/${currentUser._id}/campaigns`).then(res => res.json()).then(campaigns => {
-        const list = document.getElementById('myCampaignList');
-        list.innerHTML = '';
-        campaigns.forEach(c => {
-          const percent = Math.min((c.raisedAmount / c.goalAmount) * 100, 100);
-          const card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML = `
-            <strong>${c.title}</strong>
-            <p>${c.description}</p>
-            <p>₹${c.raisedAmount.toLocaleString()} raised / ₹${c.goalAmount.toLocaleString()}</p>
-            <div class="progress"><div style="width: ${percent}%"></div></div>
-            <button class="auth-button" onclick="withdrawCampaign('${c._id}')" ${c.raisedAmount >= c.goalAmount && !c.withdrawn ? '' : 'disabled'}>Withdraw</button>
-          `;
-          list.appendChild(card);
+      fetch(`http://localhost:3000/api/users/${currentUser._id}/campaigns`)
+        .then(r => r.json()).then(campaigns => {
+          const list = document.getElementById('myCampaignList');
+          list.innerHTML = '';
+          if (!campaigns.length) {
+            list.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>You haven\'t created any campaigns yet.</p></div>';
+            return;
+          }
+          campaigns.forEach(c => {
+            const percent = Math.min((c.raisedAmount / c.goalAmount) * 100, 100).toFixed(0);
+            const canWithdraw = c.raisedAmount >= c.goalAmount && !c.withdrawn;
+            const badgeBg = c.withdrawn ? 'var(--blue-light)' : c.verified ? '#dcfce7' : '#fef9c3';
+            const badgeColor = c.withdrawn ? 'var(--blue-mid)' : c.verified ? '#16a34a' : '#854d0e';
+            const badgeText = c.withdrawn ? '✅ Withdrawn' : c.verified ? '✓ Verified' : '⏳ Pending Approval';
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+              <div class="card-badge" style="background:${badgeBg}; color:${badgeColor};">${badgeText}</div>
+              <h3>${c.title}</h3>
+              <p>${c.description}</p>
+              <div class="card-amounts"><span>₹${c.raisedAmount.toLocaleString()} raised</span><span><strong>${percent}%</strong></span></div>
+              <div class="progress"><div style="width:${percent}%"></div></div>
+              <button class="btn ${canWithdraw ? 'btn-blue' : 'btn-outline-blue'} btn-full"
+                onclick="withdrawCampaign('${c._id}')"
+                ${canWithdraw ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'}>
+                ${c.withdrawn ? '✅ Already Withdrawn' : 'Withdraw Funds'}
+              </button>
+            `;
+            list.appendChild(card);
+          });
         });
-      });
     }
 
     function withdrawCampaign(id) {
       fetch(`http://localhost:3000/api/campaigns/${id}/withdraw`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      }).then(res => res.json()).then(data => {
-        alert(data.message);
+        method: 'POST', headers: { 'Content-Type': 'application/json' }
+      }).then(r => r.json()).then(data => {
+        showToast(data.message, data.message.includes('withdrawn successfully') ? 'success' : 'error');
         loadMyCampaigns();
       });
     }
 
-    // 🚀 Support redirect from thankyou.html without logout
     window.addEventListener('load', () => {
-      if (window.location.hash === '#campaigns') {
-        checkAuth();
-        showSection('campaigns');
-      }
+      if (window.location.hash === '#campaigns') { checkAuth(); showSection('campaigns'); }
     });
   </script>
 </body>
